@@ -1,4 +1,4 @@
-//! AUTHORED ONLY. No compile, codec call or test has been executed for this file.
+//! Eager stream contract coverage using deterministic in-memory ordering fixtures.
 //! Ordering fixtures are not actual pipe, elapsed-idle or measured-memory proof.
 use cix_native::{
     standard_formats::{self, StandardFormat, StandardOptions},
@@ -146,5 +146,77 @@ fn eager_decode_truncation_and_trailing_data_never_report_success() {
             assert!(matches!(error.failure, StreamFailure::Truncated | StreamFailure::TrailingData | StreamFailure::Format(_)));
             // Eager prefixes may have been flushed: callers must discard them.
         }
+    }
+}
+
+#[test]
+fn eager_decode_cancel_after_visible_payload_stops_before_strict_eof() {
+    use std::sync::atomic::{AtomicBool, Ordering};
+
+    struct CancellingSink<'a> {
+        sink: Sink,
+        cancel: &'a AtomicBool,
+    }
+
+    impl Write for CancellingSink<'_> {
+        fn write(&mut self, bytes: &[u8]) -> io::Result<usize> {
+            assert!(!self.cancel.load(Ordering::Acquire), "write after cancel");
+            self.sink.write(bytes)
+        }
+
+        fn flush(&mut self) -> io::Result<()> {
+            assert!(!self.cancel.load(Ordering::Acquire), "flush after cancel");
+            self.sink.flush()?;
+            self.cancel.store(true, Ordering::Release);
+            Ok(())
+        }
+    }
+
+    let input = b"partial output before EOF";
+    for format in FORMATS {
+        let archive = standard_formats::encode(
+            format,
+            input,
+            &StandardOptions {
+                level: 6,
+                output_limit: 1024,
+                memory_limit: 8 << 20,
+            },
+        )
+        .unwrap();
+        let seen = Rc::new(RefCell::new(Seen::default()));
+        let mut source = Gate {
+            bytes: &archive,
+            position: 0,
+            calls: 0,
+            seen: seen.clone(),
+            format,
+            encoding: false,
+        };
+        let cancellation = AtomicBool::new(false);
+        let mut sink = CancellingSink {
+            sink: Sink {
+                seen: seen.clone(),
+                fail_flush: false,
+            },
+            cancel: &cancellation,
+        };
+        let mut stream_options =
+            options(archive.len() as u64, input.len() as u64);
+        stream_options.cancellation = Some(&cancellation);
+
+        let error = decode_stream_eager(format, &mut source, &mut sink, &stream_options)
+            .expect_err("visible payload is not a successful archive on cancellation");
+        assert!(matches!(error.failure, StreamFailure::Cancelled));
+        assert!(cancellation.load(Ordering::Acquire));
+        assert_eq!(source.calls, 1, "strict EOF must not be probed after cancel");
+        let seen = seen.borrow();
+        assert_eq!(seen.flushes, 1);
+        assert_eq!(seen.visible, input.len());
+        assert_eq!(seen.bytes, input);
+        assert_eq!(error.progress.input_read, archive.len() as u64);
+        assert_eq!(error.progress.input_consumed, archive.len() as u64);
+        assert_eq!(error.progress.output_produced, input.len() as u64);
+        assert_eq!(error.progress.output_written, input.len() as u64);
     }
 }
