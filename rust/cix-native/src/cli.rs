@@ -1568,7 +1568,11 @@ mod policy_tests {
 
 #[cfg(test)]
 mod atomic_publication_tests {
-    use super::{atomic_file, fs, process, SystemTime, Write, UNIX_EPOCH};
+    use super::{atomic_file, fs, ioerr, process, SystemTime, Write, UNIX_EPOCH};
+    use std::io::ErrorKind;
+    use std::sync::atomic::{AtomicU64, Ordering};
+
+    static NEXT_FIXTURE: AtomicU64 = AtomicU64::new(0);
     use std::path::PathBuf;
 
     struct Fixture(PathBuf);
@@ -1579,10 +1583,18 @@ mod atomic_publication_tests {
                 .duration_since(UNIX_EPOCH)
                 .expect("test clock")
                 .as_nanos();
-            let path = std::env::temp_dir()
-                .join(format!("cix-atomic-publication-{}-{stamp}", process::id()));
-            fs::create_dir(&path).expect("create independent fixture");
-            Self(path)
+            loop {
+                let serial = NEXT_FIXTURE.fetch_add(1, Ordering::Relaxed);
+                let path = std::env::temp_dir().join(format!(
+                    "cix-atomic-publication-{}-{stamp}-{serial}",
+                    process::id(),
+                ));
+                match fs::create_dir(&path) {
+                    Ok(()) => return Self(path),
+                    Err(error) if error.kind() == ErrorKind::AlreadyExists => continue,
+                    Err(error) => panic!("create independent fixture: {error}"),
+                }
+            }
         }
 
         fn assert_no_staging_file(&self) {
@@ -1615,6 +1627,13 @@ mod atomic_publication_tests {
         let marker = target.join("keep");
         fs::write(&marker, b"earlier destination").unwrap();
 
+        // Independent same-platform control: finish a regular file beside the same
+        // destination and ask the OS to rename it over that nonempty directory.
+        let control = fixture.0.join("rename-control");
+        fs::write(&control, b"new staged bytes").unwrap();
+        let expected = ioerr(fs::rename(&control, &target).unwrap_err());
+        fs::remove_file(&control).unwrap();
+
         let mut staged = false;
         let outcome = atomic_file(target.to_str().unwrap(), true, |file| {
             file.write_all(b"new staged bytes")
@@ -1624,10 +1643,7 @@ mod atomic_publication_tests {
         });
 
         assert!(staged, "failed before the publication boundary");
-        assert!(
-            outcome.is_err(),
-            "cannot replace an existing directory with a file"
-        );
+        assert_eq!(outcome.unwrap_err(), expected, "must fail at rename");
         assert_eq!(fs::read(&source).unwrap(), b"original input");
         assert_eq!(fs::read(&marker).unwrap(), b"earlier destination");
         fixture.assert_no_staging_file();
