@@ -1565,3 +1565,88 @@ mod policy_tests {
         assert_eq!(normalized_program_name("Uncix", false), "Uncix");
     }
 }
+
+#[cfg(test)]
+mod atomic_publication_tests {
+    use super::{atomic_file, fs, process, SystemTime, Write, UNIX_EPOCH};
+    use std::path::PathBuf;
+
+    struct Fixture(PathBuf);
+
+    impl Fixture {
+        fn new() -> Self {
+            let stamp = SystemTime::now()
+                .duration_since(UNIX_EPOCH)
+                .expect("test clock")
+                .as_nanos();
+            let path = std::env::temp_dir()
+                .join(format!("cix-atomic-publication-{}-{stamp}", process::id()));
+            fs::create_dir(&path).expect("create independent fixture");
+            Self(path)
+        }
+
+        fn assert_no_staging_file(&self) {
+            let names = fs::read_dir(&self.0)
+                .expect("list fixture")
+                .map(|entry| entry.expect("read entry").file_name())
+                .collect::<Vec<_>>();
+            assert!(
+                !names
+                    .iter()
+                    .any(|name| { name.to_string_lossy().starts_with(".target.cix-tmp-") }),
+                "staging file survived failed publication: {names:?}"
+            );
+        }
+    }
+
+    impl Drop for Fixture {
+        fn drop(&mut self) {
+            let _ = fs::remove_dir_all(&self.0);
+        }
+    }
+
+    #[test]
+    fn atomic_publication_rename_failure_preserves_destination_and_removes_stage() {
+        let fixture = Fixture::new();
+        let source = fixture.0.join("source");
+        fs::write(&source, b"original input").unwrap();
+        let target = fixture.0.join("target");
+        fs::create_dir(&target).unwrap();
+        let marker = target.join("keep");
+        fs::write(&marker, b"earlier destination").unwrap();
+
+        let mut staged = false;
+        let outcome = atomic_file(target.to_str().unwrap(), true, |file| {
+            file.write_all(b"new staged bytes")
+                .map_err(|err| err.to_string())?;
+            staged = true;
+            Ok(())
+        });
+
+        assert!(staged, "failed before the publication boundary");
+        assert!(
+            outcome.is_err(),
+            "cannot replace an existing directory with a file"
+        );
+        assert_eq!(fs::read(&source).unwrap(), b"original input");
+        assert_eq!(fs::read(&marker).unwrap(), b"earlier destination");
+        fixture.assert_no_staging_file();
+    }
+
+    #[test]
+    fn atomic_publication_transform_error_preserves_previous_file() {
+        let fixture = Fixture::new();
+        let target = fixture.0.join("target");
+        fs::write(&target, b"previous bytes").unwrap();
+
+        let outcome = atomic_file(target.to_str().unwrap(), true, |file| {
+            file.write_all(b"incomplete bytes")
+                .map_err(|err| err.to_string())?;
+            Err("fixture transform failure".into())
+        });
+
+        assert_eq!(outcome.unwrap_err(), "fixture transform failure");
+        assert_eq!(fs::read(&target).unwrap(), b"previous bytes");
+        fixture.assert_no_staging_file();
+    }
+}
