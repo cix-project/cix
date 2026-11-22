@@ -84,6 +84,8 @@ configure_file("${CMAKE_CURRENT_LIST_DIR}/cix.pc.in"
 
 install(FILES
     "${CIX_SOURCE_ROOT}/include/cix.h"
+    "${CIX_SOURCE_ROOT}/include/cix_presentation.h"
+    "${CIX_SOURCE_ROOT}/include/cix_presentation.hpp"
     "${CIX_SOURCE_ROOT}/include/cix.hpp"
     "${CIX_SOURCE_ROOT}/include/cix_stream.h"
     "${CIX_SOURCE_ROOT}/include/cix_formats.h"
@@ -116,6 +118,11 @@ install(FILES
 install(FILES "${CMAKE_CURRENT_BINARY_DIR}/cix-native.pc"
     DESTINATION "${CMAKE_INSTALL_LIBDIR}/pkgconfig")
 install(FILES "${CMAKE_CURRENT_LIST_DIR}/README.md"
+    DESTINATION "${CMAKE_INSTALL_DOCDIR}")
+install(FILES
+    "${CIX_SOURCE_ROOT}/LICENSE"
+    "${CIX_SOURCE_ROOT}/THIRD_PARTY_NOTICES.txt"
+    "${CIX_SOURCE_ROOT}/THIRD_PARTY_NOTICES_RUST.md"
     DESTINATION "${CMAKE_INSTALL_DOCDIR}")
 install(FILES "${CIX_SOURCE_ROOT}/examples/dictionary.c"
     DESTINATION "${CMAKE_INSTALL_DOCDIR}/examples")
