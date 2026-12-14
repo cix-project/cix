@@ -55,6 +55,8 @@ It still requires final-source-identity qualification of malformed CIXW frames,
 short destination behavior, block-size rejection, package rpaths, and the
 database's own on-disk recovery paths.
 
-## Current qualification scope
+## Qualification required
 
-The adapter passed with WiredTiger 11.3.1 against a real database: checkpoint, close/reopen, exact reads, and compression read/write counters. Focused callback checks covered destination bounds, incompressible fallback and malformed frames. Installation into a final distribution still requires its own loader closure test.
+Run the contract against the selected WiredTiger archive and CIX SDK. Cover
+checkpoint, close/reopen, exact reads, callback counters, destination bounds,
+raw fallback, malformed frames and the final distribution's loader closure.

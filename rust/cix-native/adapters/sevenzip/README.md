@@ -15,9 +15,9 @@ installations cannot decode these CIX payloads.
 ## Exact provision contract
 
 Provision the unmodified official **7-Zip SDK 26.03** source distribution from
-[7-Zip's SDK page](https://www.7-zip.org/sdk.html), released 2026-09-03. Keep a
-private receipt containing the URL, retrieval date, archive filename and its
-SHA-256. The selected extracted root must contain:
+[7-Zip's SDK page](https://www.7-zip.org/sdk.html). Keep a qualification record
+containing the source URL, archive filename and SHA-256. The selected extracted
+root must contain:
 
 - `CPP/7zip/ICoder.h`
 - `CPP/7zip/IStream.h`
@@ -116,6 +116,10 @@ scrubs loader override variables. It is a prepared qualification script and is
 not run automatically. The standalone `7zz` target lacks
 `Z7_EXTERNAL_CODECS`, so it cannot serve as either side of this module test.
 
-## Current qualification scope
+## Qualification required
 
-Linux x86-64 qualification passed with the official 7-Zip 26.03 external-codec host: create in a clean staged installation, restore in a fresh process, exact data comparison, and expected failure without the CIX codec. The adapter contract also passed property, partial-stream, cancellation, size and malformed-frame checks. Stock 7zz, Windows and macOS compatibility are not established by these checks.
+Run the module and host-closure contracts against the selected 7-Zip SDK and
+CIX library. Verify clean staged creation, fresh-process restoration, exact data
+comparison, failure without the CIX codec, properties, partial streams,
+cancellation, limits and malformed frames. Stock `7zz`, Windows and macOS are
+outside this adapter's declared compatibility.

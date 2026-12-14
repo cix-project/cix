@@ -74,32 +74,21 @@ fall back to an arbitrary host library.
 
 ## Experimental Numcodecs and Zarr adapters
 
-The optional `numcodecs` extra selects Numcodecs 0.16.3; the `zarr` extra
+The optional `numcodecs` extra selects Numcodecs 0.16.3. The `zarr` extra
 selects Numcodecs 0.16.3 and Zarr 3.1.3. These hosts require Python >=3.11.
 The base ctypes binding retains Python >=3.10 and no required host dependency.
-The accepted consumer environment used Python 3.12.3 and NumPy 2.5.3;
-that NumPy version requires Python >=3.12. Other interpreter/dependency
-combinations are not qualified by that evidence. Extras name host versions;
-they do not provide a complete hash lock, native library, or qualified wheel.
+Extras name host versions. They do not provide a hash lock, native library,
+wheel, deployment approval or host qualification.
 
-| Host | On-disk format | Adapter | Retained qualification |
-| -- | -- | -- | -- |
-| Numcodecs 0.16.3 | Numcodecs config | `CIXNativeCodec` | Limited registration/config and byte restoration evidence |
-| Zarr 3.1.3 | 2 | `CIXNativeCodec` / `CIXNativeV2Codec` | Accepted CIX-250 focused disk case |
-| Zarr 3.1.3 | 3 | `CIXNativeBytesBytesCodec` | Accepted CIX-250 focused disk case |
-| Zarr 2.18.7 / Numcodecs 0.15.2 | 2 | `CIXNativeV2Codec` | Limited positive installed-binding disk/fresh-process proof |
+| Host surface | Adapter | Current boundary |
+| --- | --- | --- |
+| Numcodecs configuration | `CIXNativeCodec` | Explicit registration and a trusted native library are required. |
+| Zarr format 2 | `CIXNativeCodec` / `CIXNativeV2Codec` | The application selects and registers the codec. |
+| Zarr format 3 | `CIXNativeBytesBytesCodec` | The adapter is bytes-to-bytes after serialization. |
 
-The separate Zarr host-major 2 tuple used Linux, Python 3.12.14 and NumPy
-2.5.5 with the installed pure-Python binding and the same current-source native
-library. Disk write and a separate-process read-only reopen passed all 25
-shuffled chunk reads, full restoration and persisted options. Zarr 2.18.7
-requires Numcodecs <0.16; this qualification does not change the optional
-extras selected above. Three separately accepted negative cases on this tuple
-also rejected missing registration with the selected-codec UnknownCodecError,
-raised NativeError status 4 for a copied chunk truncated to one byte after an
-unchanged neighbor decoded, and rejected an injected library_path metadata key
-with ValueError before trusted library configuration or loading. The missing-
-registration process did not import the binding or load its native library.
+Only the extra versions above are declared by this source. A selected host,
+interpreter, NumPy version, native-library identity and application workflow
+need their own current qualification evidence.
 
 Provision the selected host dependencies and an explicitly trusted native
 library before using the adapters. No adapter downloads or discovers that
@@ -138,33 +127,10 @@ An injected `library_path` key is rejected rather than trusted.
 Close the `LocalStore` after use, then reopen it read-only with
 `zarr.open_array(store=store, mode="r", zarr_format=2)` or format 3 as
 appropriate. Keep the process registration/trusted library configured.
-CIX-250 accepted disk write, same-process close/reopen, seeded reads of all
-25 chunks, exact full restoration, all four persisted options, missing codec,
-injected library path, and truncated/malformed chunk failure for the two
-Zarr 3.1.3 formats. Missing registration fails with Numcodecs UnknownCodecError
-(format 2) or Zarr UnknownCodecError wrapping the selected-codec KeyError
-(format 3); malformed native archives raise NativeError.
-Missing host dependencies require explicit provisioning, not a fallback codec.
+Missing registration fails through the selected host's codec lookup. Malformed
+native archives raise `NativeError`. Missing host dependencies require explicit
+provisioning, not a fallback codec.
 
-This is experimental host integration. On Linux, Python 3.12.14, NumPy 2.5.5, Numcodecs 0.16.3 and Zarr 3.1.3
-passed disk write and separate-process read-only reopening for formats 2 and 3,
-including all 25 chunks in a seeded random order, exact full restoration and
-the four persisted options. That qualification used the source-loaded binding
-and a native library built from the same current product source. Missing
-registration rejected each selected codec; truncating one selected disk chunk
-to one byte raised NativeError while an unmodified chunk still decoded.
-The selected one-byte truncation cases do not establish arbitrary-corruption
-detection. The installed pure-Python binding also has bounded build, offline
-install, fresh-consumer and removal evidence on the selected Linux tuples; no
-native library is bundled. Other Zarr host-major 2 combinations, broader
-wheel/sdist/platform qualification and full CIX-31 acceptance remain open.
-The accepted historical c950 native component is not a current-main-built
-library. The original CIX-250 external runner exited 1 because of its IntEnum
-result-carrier defect; its two focused pytest cases were independently
-accepted (2 passed in 0.47s). CIX-257 subsequently accepted the optional collection/fixture boundaries
-and merged them through PR10 at e0d5c161. It also retained the source-only
-corrected runner successor 620d309953c29942783034726a8d3a41a2de4c549d517a3e662911e31bf0b7a7;
-the original 0398 runner remains retired historical evidence. That successor
-has no new native execution authority. No consumer replay or postmerge suite
-was performed by CIX-257. These instructions and optional metadata add no new
-execution, artifact, platform, full-engine, benchmark or publication qualification.
+This is experimental host integration. It has no declared host, wheel, platform,
+full-engine, benchmark or publication qualification. Keep source change and
+qualification receipts in the designated record.

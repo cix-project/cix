@@ -34,6 +34,9 @@ libraries, and must run on the target JVM/OS. It checks sequential round-trip,
 finish/close, reset and truncated-input rejection. It is not run by this source
 change.
 
-## Current qualification scope
+## Qualification required
 
-The Java 17-targeted codec and stream contract passed against the actual Hadoop Common 3.4.1 API on JDK 21 with the installed JNI library. Sequential round trip, flush/finish, reset/end and truncation rejection passed. Splittable input and random access are separate capabilities and are not claimed here.
+Run the scheduler contract on the selected Hadoop Common runtime, JVM, operating
+system, JNI library and native library. Cover sequential round trip,
+flush/finish, reset/end and truncated-input rejection. Splittable input and
+random access are separate capabilities and are not claimed here.

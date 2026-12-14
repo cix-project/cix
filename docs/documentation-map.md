@@ -41,10 +41,9 @@ instruction material, then read the selected document in full.
 
 ## Archive
 
-[The December 2026 inventory](archive/2026-12-15/documentation-inventory.md)
-records a source-bound documentation inspection. It is archival evidence, not
-current product guidance. Current work uses the documents above and the selected
-source revision.
+[The project archive](archive/README.md) contains source-bound prior records.
+It is archival evidence, not current product guidance. Current work uses the
+documents above and the selected source revision.
 
 ## Maintenance
 

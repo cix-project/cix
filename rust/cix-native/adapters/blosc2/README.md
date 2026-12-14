@@ -61,6 +61,10 @@ a registered CIX codec block round trip. Qualification still needs malformed
 metadata, short-output/raw-fallback, truncation, independently produced Blosc2
 stream, and package-rpath cases under the final native-source identity.
 
-## Current qualification scope
+## Qualification required
 
-The installed-SDK contract passed with Blosc2 3.3.2 for registered experimental codec 240, including compressible and incompressible/raw fallback behavior and invalid metadata. This is local experimental registration, not an upstream allocated identifier.
+Run the installed-SDK contract against the selected Blosc2 archive, CIX library
+and experimental codec ID. Record the exact source identities and cover
+compressible and raw fallback behavior, invalid metadata, short output,
+truncation, independently produced streams and package loader paths. The codec
+ID remains a local experimental registration, not an upstream allocation.

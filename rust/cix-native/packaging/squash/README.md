@@ -15,9 +15,8 @@ plugin ABI:
 - **stream:** uses a CIX-owned Squash `create_stream`/`process_stream` object
   over public `cix_stream.h` CIXG1 processing. It is native independent-block
   streaming, not full-engine CIX routing or retained history;
-- **splice:** is deliberately unregistered. Squash 0.8's upstream custom-splice
-  path calls the wrong callbacks in the affected `size == 0` branch. The
-  exported `cix_squash_splice` remains a legacy CIX compatibility symbol, but
+- **splice:** is deliberately unregistered. The exported `cix_squash_splice`
+  remains a CIX compatibility symbol, but
   this plugin directs host file/custom splice work through its native stream;
 - **flush:** is not advertised: `SQUASH_CODEC_INFO_CAN_FLUSH` is absent because
   CIX exposes no decoder flush. Process and finish are supported for both
@@ -26,12 +25,10 @@ plugin ABI:
 ## Pinned SDK provisioning
 
 Provision the public upstream repository at exact commit
-`713eeca85cccadde39bf57f8b59ea663a085a347` (the current `master` observed on
-2026-10-05), then record the resulting archive hash, build flags, installed
-headers, `squash-0.8` pkg-config metadata, and ABI/API version in the release
-receipt. The upstream’s latest public release page documents 0.7.0; this RC28
-work therefore requires a source-pinned 0.8 SDK build and must not claim a
-published 0.8 release tag.
+`713eeca85cccadde39bf57f8b59ea663a085a347`. Record the resulting archive hash,
+build flags, installed headers, `squash-0.8` pkg-config metadata and ABI/API
+version in the qualification record. This source requires that pinned SDK build
+and makes no release-tag claim.
 
 - Source: <https://github.com/quixdb/squash/tree/713eeca85cccadde39bf57f8b59ea663a085a347>
 - Plugin guide: <https://raw.githubusercontent.com/quixdb/squash/713eeca85cccadde39bf57f8b59ea663a085a347/docs/plugin-guide.md>
@@ -109,5 +106,5 @@ cc -std=c11 -Wall -Wextra -Werror packaging/squash/contract.c \
 build/cix-squash-contract /absolute/plugin-root
 ```
 
-This command is a prepared qualification step only. It has not been run in
-this source revision.
+This command is a qualification step. Record the selected source identities,
+loader path and outcome in the approved qualification record.

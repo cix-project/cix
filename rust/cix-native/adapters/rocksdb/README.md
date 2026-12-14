@@ -1,7 +1,7 @@
 # Experimental CIX RocksDB CompressionManager
 
 This C++ adapter is pinned to official RocksDB **v10.10.1**, release commit
-`4595a5e` (2026-02-02), using public headers
+`4595a5e`, using public headers
 `include/rocksdb/{advanced_compression.h,compression_type.h,options.h,table.h}`.
 The upstream API is explicitly experimental. Root must provision the unchanged
 official release archive `https://github.com/facebook/rocksdb/archive/refs/tags/v10.10.1.tar.gz`, record its SHA-256 and full commit, and compile against its matching library; no host fallback is permitted.
@@ -38,6 +38,9 @@ raw fallback execution, and malformed CIXR metadata is rejected. The final
 qualification still needs its own fresh source/library identities and an
 explicit no-manager reopen-failure receipt.
 
-## Current qualification scope
+## Qualification required
 
-Linux x86-64 host qualification passed against RocksDB v10.10.1 commit 4595a5e95ae8525c42e172a054435782b3479c57 with the SDK default no-RTTI build. The contract creates, flushes, closes and reopens a real database, verifies custom and raw blocks, rejects invalid frame bounds, and proves a reader without this manager cannot restore the custom SST data. This remains an experimental adapter; final release source and other platforms need their own qualification.
+Run the contract against the selected RocksDB archive and CIX SDK. Verify the
+database lifecycle, custom and raw blocks, invalid frame bounds and the required
+failure when a reader lacks this manager. This remains an experimental adapter.
+Every release source and platform needs its own qualification.

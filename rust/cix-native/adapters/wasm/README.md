@@ -61,6 +61,10 @@ input/output caps, and cancellation. `run_browser_streaming.py --wasm ABS
 server and prints that JSON. It is a prepared scheduler command; it neither
 builds nor downloads an artifact.
 
-## Current qualification scope
+## Qualification required
 
-The portable native subset passed 16 native tests, WebAssembly compilation, Node stream checks, and both-direction native cross-decode. The browser stream wrapper passed with Chrome 151 on Linux, including fragmented and empty input, malformed/truncated/trailing data, limits and cancellation. These are focused fixture results for the documented CIXG1 subset, not full-engine browser support.
+Run native, WebAssembly, Node and browser checks against the selected source and
+browser runtime. Cover both-direction native cross-decode, fragmented and empty
+input, malformed, truncated and trailing data, configured limits and
+cancellation. This verifies only the documented CIXG1 subset, not full-engine
+browser support.
