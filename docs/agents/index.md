@@ -6,12 +6,12 @@ Instruction alignment grants no activation or development approval. Preserve all
 
 Read the root instructions and applicable nested instructions before acting.
 Current owners, holds and project checks remain in force. Use native Linear for live UIF work.
-Decision excerpts are for discovery only. Read the full record for scope, exceptions and adoption.
+Use the linked sources for scope, exceptions and approval requirements.
 
 ## Start here
 
 - [Working on CIX](../../AGENTS.md) — read first
 - [CIX](../../README.md) — orientation
 - [Owner activation](../../docs/activation.md) — consult for scope
-- [Documentation inventory and scope map](../../docs/documentation-map.md) — consult for scope
+- [CIX documentation map](../../docs/documentation-map.md) — consult for scope
 - [Agent capability routing](../../docs/agent-capabilities.md) — consult for scope

@@ -82,7 +82,8 @@ product runtime dependencies. Documentation changes do not install a tool,
 register a skill globally, unpause admissions, transfer a claim, grant access,
 change an approval variable, activate a service or publish a release.
 
-The [documentation inventory and scope map](documentation-map.md) binds the
-canonical documents, interface entry points and known qualification limits to
-an inspected source revision. Use it for navigation, not proof of full semantic
-coverage or a substitute for current task evidence.
+The [documentation map](documentation-map.md) identifies the current source
+contracts and their maintenance boundaries. It is navigation, not proof of full
+semantic coverage or a substitute for current task evidence. Source-bound
+inventory evidence is retained in the project archive and is outside active
+guidance.

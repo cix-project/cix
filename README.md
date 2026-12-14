@@ -34,20 +34,11 @@ full-engine providers only with an explicit qualified dependency closure.
 Homebrew source-package recipes. See `rust/cix-native/README.md` for CLI,
 resource, platform, security, and licence details.
 
-This is a source candidate. It must not be published until dependency closure,
-platform test, package, provenance, and other documented technical release
-gates are accepted.
+This source candidate is not a published release. Publication requires owner
+approval plus the documented dependency, platform, package, provenance and
+release evidence.
 
-
-## Existing public repository governance
-
-# CIX
-
-This local checkout contains an allowlisted CIX source candidate alongside the
-existing contribution workflow and security controls. It is not an accepted
-release or benchmark result. Publication and activation remain subject to owner
-approval and the documented release requirements. Existing remote routing and
-safeguards remain unchanged.
+## Governance and documentation
 
 - [Contribution workflow](CONTRIBUTING.md)
 - [Security reporting](SECURITY.md)
@@ -56,8 +47,8 @@ safeguards remain unchanged.
 - [Gitflow and releases](docs/gitflow.md)
 - [Codex instructions](AGENTS.md)
 - [Activation requirements](docs/activation.md)
+- [Documentation map](docs/documentation-map.md)
 
 LICENSE, THIRD_PARTY_NOTICES.txt and THIRD_PARTY_NOTICES_RUST.md record the
-included source terms and notices. Their presence does not establish acceptance
-of all distribution licensing, provenance or dependency-closure obligations;
-unresolved release requirements remain in force.
+included source terms and notices. They do not establish distribution licensing,
+provenance or dependency closure.
