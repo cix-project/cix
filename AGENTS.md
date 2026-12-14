@@ -112,3 +112,7 @@ small reviewable implementation over speculative frameworks.
 - Keep findings concrete: affected location, triggering input, consequence, and
   actionable remedy. Distinguish verified failures from uncertainty.
 
+## Documentation lookup
+
+Use the [instruction and decision index](docs/agents/index.md) for scoped references.
+All applicable project requirements and holds remain in force.

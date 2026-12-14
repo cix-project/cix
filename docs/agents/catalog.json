@@ -1,0 +1,12 @@
+{
+  "schema": 1,
+  "repository": "cix-project/cix",
+  "role": "cix",
+  "policy": "2.0.1",
+  "boundary": "Instruction alignment grants no activation or development approval. Preserve all current controls and approval requirements.",
+  "guides": {
+    "activation": "docs/activation.md",
+    "documentation-map": "docs/documentation-map.md",
+    "agent-capabilities": "docs/agent-capabilities.md"
+  }
+}
