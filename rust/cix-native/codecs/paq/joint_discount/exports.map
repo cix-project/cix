@@ -1,6 +1,0 @@
-{
-  global:
-    cix_paq_joint_discount_process;
-    cix_paq_joint_discount_bridge_version;
-  local: *;
-};
