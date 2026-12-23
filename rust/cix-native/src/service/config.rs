@@ -375,3 +375,67 @@ impl Drop for LocalUser {
         zeroize::Zeroize::zeroize(&mut self.password_hash);
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    const SLOT_BYTES: u64 = 64 << 20;
+
+    fn synthetic_local_config(max_password_checks: u32, with_user: bool) -> Config {
+        let mut config = Config {
+            state_directory: PathBuf::from(if cfg!(windows) {
+                r"C:\cix-test"
+            } else {
+                "/cix-test"
+            }),
+            max_password_checks,
+            ..Config::default()
+        };
+        if with_user {
+            config.local_users.push(LocalUser {
+                subject: "user".into(),
+                tenant: "tenant".into(),
+                password_hash: "synthetic".into(),
+                expires_unix_seconds: None,
+                scopes: vec!["jobs:read".into()],
+                collections: vec![],
+            });
+        }
+        config
+    }
+
+    #[test]
+    fn password_check_count_must_be_one_to_sixteen() {
+        for with_user in [false, true] {
+            for (checks, accepted) in [(0, false), (1, true), (16, true), (17, false)] {
+                let mut config = synthetic_local_config(checks, with_user);
+                // Even 17 slots fit, so only the count can cause rejection.
+                config.limits.memory_bytes.0 = 17 * SLOT_BYTES;
+                assert_eq!(
+                    config.validate().is_ok(),
+                    accepted,
+                    "checks={checks}, with_user={with_user}"
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn only_local_users_require_64_mib_per_password_check() {
+        for checks in [1, 16] {
+            let required = u64::from(checks) * SLOT_BYTES;
+            for with_user in [false, true] {
+                let mut config = synthetic_local_config(checks, with_user);
+                for bytes in [required - 1, required, required + 1] {
+                    config.limits.memory_bytes.0 = bytes;
+                    assert_eq!(
+                        config.validate().is_ok(),
+                        !with_user || bytes >= required,
+                        "checks={checks}, with_user={with_user}, bytes={bytes}"
+                    );
+                }
+            }
+        }
+    }
+}
