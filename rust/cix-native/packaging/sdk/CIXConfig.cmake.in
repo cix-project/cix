@@ -15,10 +15,11 @@ if(WIN32)
         return()
     endif()
 else()
-    set(_cix_library_candidates
-        "${PACKAGE_PREFIX_DIR}/@CMAKE_INSTALL_LIBDIR@/libcix_native.so"
-        "${PACKAGE_PREFIX_DIR}/@CMAKE_INSTALL_LIBDIR@/libcix_native.dylib"
-        "${PACKAGE_PREFIX_DIR}/@CMAKE_INSTALL_LIBDIR@/libcix_native.a")
+    # Build candidate library paths based on configured members
+    set(_cix_library_candidates "")
+    foreach(_member IN LISTS CIX_NATIVE_LIBRARY_MEMBERS)
+        list(APPEND _cix_library_candidates "${PACKAGE_PREFIX_DIR}/@CMAKE_INSTALL_LIBDIR@/${_member}")
+    endforeach()
     set(_cix_library "")
     foreach(_candidate IN LISTS _cix_library_candidates)
         if(EXISTS "${_candidate}")

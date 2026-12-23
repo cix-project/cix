@@ -28,6 +28,20 @@ endif()
 get_filename_component(CIX_SOURCE_ROOT "${CMAKE_CURRENT_LIST_DIR}/../.." REALPATH)
 get_filename_component(CIX_NATIVE_LIBRARY_NAME "${CIX_NATIVE_LIBRARY}" NAME)
 set(CIX_NATIVE_IMPORT_LIBRARY_NAME "")
+# Configure the list of library members that this SDK package provides.
+# The list is used by CIXConfig.cmake.in to restrict discovery to the
+# explicitly selected members only, preventing accidental discovery of
+# unrelated libraries that may be present in the install layout.
+set(CIX_NATIVE_LIBRARY_MEMBERS "")
+list(APPEND CIX_NATIVE_LIBRARY_MEMBERS "${CIX_NATIVE_LIBRARY_NAME}")
+if(CIX_NATIVE_STATIC_LIBRARY)
+    list(APPEND CIX_NATIVE_LIBRARY_MEMBERS "libcix_native.a")
+endif()
+if(WIN32)
+    if(CIX_NATIVE_IMPORT_LIBRARY_NAME)
+        list(APPEND CIX_NATIVE_LIBRARY_MEMBERS "${CIX_NATIVE_IMPORT_LIBRARY_NAME}")
+    endif()
+endif()
 if(WIN32)
     if(NOT CIX_NATIVE_LIBRARY_NAME MATCHES "^cix_native\\.dll$")
         message(FATAL_ERROR "CIX_NATIVE_LIBRARY must be the selected cix_native.dll on Windows")
