@@ -17,12 +17,15 @@ int main(void) {
     static uint8_t incompressible[input_size];
     static uint8_t compressed[compressed_capacity];
     static uint8_t restored[input_size];
+    static uint8_t restored_too_small[input_size / 2];
     blosc2_cparams cparams = BLOSC2_CPARAMS_DEFAULTS;
     blosc2_dparams dparams = BLOSC2_DPARAMS_DEFAULTS;
     blosc2_context *encoder;
     blosc2_context *decoder;
     blosc2_context *invalid_encoder;
     int compressed_size;
+    int decoded_short_input;
+    int decoded_small_output;
     int restored_size;
     int registration;
     uint32_t state = UINT32_C(0x9e3779b9);
@@ -73,6 +76,24 @@ int main(void) {
         blosc2_free_ctx(decoder);
         blosc2_destroy();
         return 5;
+    }
+    decoded_short_input = blosc2_decompress_ctx(decoder, compressed,
+                                                compressed_size / 2, restored,
+                                                sizeof(restored));
+    if (decoded_short_input >= 0) {
+        blosc2_free_ctx(encoder);
+        blosc2_free_ctx(decoder);
+        blosc2_destroy();
+        return 10;
+    }
+    decoded_small_output = blosc2_decompress_ctx(decoder, compressed,
+                                                 compressed_size, restored_too_small,
+                                                 sizeof(restored_too_small));
+    if (decoded_small_output >= 0) {
+        blosc2_free_ctx(encoder);
+        blosc2_free_ctx(decoder);
+        blosc2_destroy();
+        return 11;
     }
     compressed[compressed_size / 2] ^= 1;
     if (blosc2_decompress_ctx(decoder, compressed, compressed_size, restored,
