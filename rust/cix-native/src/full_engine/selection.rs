@@ -881,9 +881,14 @@ mod tests {
     struct Fake {
         live: Arc<AtomicUsize>,
         peak: Arc<AtomicUsize>,
+        executed: Arc<std::sync::Mutex<Vec<String>>>,
     }
     impl CandidateExecutor for Fake {
         fn run(&self, plan: &Plan, _: &[u8], _: &SelectionLimits) -> Result<Vec<u8>, String> {
+            self.executed
+                .lock()
+                .map_err(|_| "executed plan log lock poisoned".to_string())?
+                .push(plan.id.clone());
             let live = self.live.fetch_add(1, Ordering::SeqCst) + 1;
             self.peak.fetch_max(live, Ordering::SeqCst);
             // Reverse generic completion pressure cannot alter priority ties.
@@ -909,6 +914,7 @@ mod tests {
     fn first_priority_wins_equal_complete_frames_and_generic_trials_overlap() {
         let live = Arc::new(AtomicUsize::new(0));
         let peak = Arc::new(AtomicUsize::new(0));
+        let executed = Arc::new(std::sync::Mutex::new(Vec::new()));
         let result = select_whole_input(
             b"selector",
             SelectionProfile::Best,
@@ -916,6 +922,7 @@ mod tests {
             Fake {
                 live,
                 peak: peak.clone(),
+                executed,
             },
         )
         .unwrap();
@@ -928,6 +935,58 @@ mod tests {
         // cap, so changing a worker's Vec allocation cannot change scheduling.
         assert!(result.report.peak_reserved_memory >= (64 << 20));
     }
+
+    #[test]
+    fn temporary_admission_accepts_exact_raw_reservation_and_refuses_one_byte_short() {
+        let source = b"temporary-admission";
+        let mut exact = limits();
+        // Memory and worker budgets remain ample so this isolates temporary
+        // reservation admission; it makes no process-limit assertion.
+        let raw_temporary = temporary(source.len(), exact.output_bytes).unwrap();
+        exact.temporary_bytes = raw_temporary;
+
+        let exact_attempts = Arc::new(std::sync::Mutex::new(Vec::new()));
+        let exact_result = select_whole_input(
+            source,
+            SelectionProfile::Fast,
+            exact.clone(),
+            Fake {
+                live: Arc::new(AtomicUsize::new(0)),
+                peak: Arc::new(AtomicUsize::new(0)),
+                executed: exact_attempts.clone(),
+            },
+        )
+        .unwrap();
+        let exact_attempts = exact_attempts.lock().unwrap().clone();
+        assert!(exact_attempts.iter().any(|id| id == "raw"));
+        assert!(exact_result
+            .report
+            .trials
+            .iter()
+            .any(|trial| trial.id == "raw" && trial.status != TrialStatus::BudgetOmitted));
+        assert_eq!(exact_result.report.peak_reserved_temporary, raw_temporary);
+        assert!(exact_result.report.peak_reserved_temporary <= exact.temporary_bytes);
+
+        let mut short = exact;
+        short.temporary_bytes -= 1;
+        let short_attempts = Arc::new(std::sync::Mutex::new(Vec::new()));
+        let error = select_whole_input(
+            source,
+            SelectionProfile::Fast,
+            short,
+            Fake {
+                live: Arc::new(AtomicUsize::new(0)),
+                peak: Arc::new(AtomicUsize::new(0)),
+                executed: short_attempts.clone(),
+            },
+        )
+        .unwrap_err();
+        assert_eq!(error, "no complete candidate archive");
+        // Both FAST plans require the same temporary reservation, so neither
+        // one-byte-short refusal reaches the executor.
+        assert!(short_attempts.lock().unwrap().is_empty());
+    }
+
     #[test]
     fn nested_diagnostics_survive_outer_selection() {
         #[derive(Clone)]
@@ -1061,7 +1120,11 @@ mod tests {
             &grid,
             SelectionProfile::Default,
             limits(),
-            Fake { live, peak },
+            Fake {
+                live,
+                peak,
+                executed: Arc::new(std::sync::Mutex::new(Vec::new())),
+            },
         )
         .unwrap();
         assert!(result
