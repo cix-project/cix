@@ -189,3 +189,36 @@ fn small_memory_falls_back_to_bounded_native_streaming() {
     successful(&restored);
     assert_eq!(restored.stdout, data);
 }
+
+#[test]
+fn full_engine_selection_ignores_misleading_extensions() {
+    let work = Work::new();
+    let data = b"synthetic record\0\xff\n".repeat(32);
+    let routes = ["sample.png", "sample.wav"].map(|name| {
+        let source = work.file(name, &data);
+        let output = cli(
+            &[
+                "-c",
+                "--explain",
+                "--threads",
+                "1",
+                source.to_str().unwrap(),
+            ],
+            &[],
+        );
+        successful(&output);
+        let report = String::from_utf8_lossy(&output.stderr);
+        let route = report
+            .lines()
+            .find_map(|line| line.strip_prefix("cix: full_engine selected="))
+            .and_then(|fields| fields.split_once(" input_bytes="))
+            .map(|(selected, _)| selected.trim())
+            .filter(|selected| !selected.is_empty())
+            .unwrap_or_else(|| panic!("missing full-engine route for {name}: {report}"));
+        let restored = cli(&["-dc"], &output.stdout);
+        successful(&restored);
+        assert_eq!(restored.stdout, data, "round trip failed for {name}");
+        route.to_owned()
+    });
+    assert_eq!(routes[0], routes[1]);
+}
