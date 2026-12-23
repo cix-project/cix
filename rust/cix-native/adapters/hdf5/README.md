@@ -94,8 +94,22 @@ The test requires plugin discovery through the CTest-provided
 filter mask and stored size, performs exact decoded readback, proves optional
 raw fallback for an incompressible chunk, and checks invalid parameters,
 over-deployment requests, persisted decode-limit failure, and a corrupted CIX
-chunk. Run the h5py example
-against the same HDF5 ABI with `HDF5_PLUGIN_PATH` and
-`CIX_HDF5_FILTER_ID` exported. Compile the netCDF example only with a pinned
-netCDF-C installation that declares `nc_def_var_filter`, using the same chosen
-ID; it closes/reopens and verifies both persisted filter metadata and values.
+chunk. Run the h5py example against the same HDF5 ABI with
+`HDF5_PLUGIN_PATH` and `CIX_HDF5_FILTER_ID` exported.
+
+For the h5py regression of a missing plugin in a fresh process, first confirm a
+filtered chunk in a plugin-enabled reader, then launch a new Python interpreter
+with `HDF5_PLUGIN_PATH` removed and `HDF5_PLUGIN_PRELOAD=::` so HDF5 cannot
+search its default plugin path. The negative reader must reopen the already
+confirmed file, prove the same HDF5 ABI with `h5py.version.hdf5_version`,
+re-read the dataset creation filter metadata, and verify the same filtered raw
+chunk bytes (for example with `read_direct_chunk` and a recorded digest) before
+attempting `dataset[:]`. A failure there with an unavailable-filter diagnostic
+shows a missing decoder; failure to open the file, load the dataset metadata, or
+re-read the same raw chunk is an invalid-file or ABI-mismatch symptom instead
+and does not satisfy this check. Keep operational host evidence, including the
+exact HDF5 library identity and plugin binary provenance, in the external
+operations repository rather than this source tree. Compile the netCDF example
+only with a pinned netCDF-C installation that declares `nc_def_var_filter`,
+using the same chosen ID; it closes/reopens and verifies both persisted filter
+metadata and values.
