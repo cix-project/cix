@@ -175,7 +175,7 @@ pub fn openapi(compatibility: bool) -> Value {
                 .push(json!({"name":"cursor","in":"query","schema":{"type":"string"}}));
         }
         for code in [
-            "400", "401", "403", "404", "409", "413", "422", "429", "503",
+            "400", "401", "403", "404", "409", "413", "422", "429", "500", "503",
         ] {
             item["responses"][code] = json!({"description":"Typed service error","content":{"application/problem+json":{"schema":schema::<super::error::Problem>()}}});
         }
