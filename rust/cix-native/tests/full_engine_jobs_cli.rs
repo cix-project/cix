@@ -327,6 +327,88 @@ fn decode_job_restores_a_raw_archive_to_the_private_output_file() {
 }
 
 #[test]
+fn cancel_before_publish_cleans_staging_and_keeps_output_absent() {
+    use cix_native::full_engine::job_protocol::{JobLimits, JobOperation, JobProfile, JobRequest};
+
+    let fixture = Fixture::new("cancel-before-publish");
+    let source = b"same executable cancellation fixture\n".repeat(1024);
+    fs::write(&fixture.input, &source).expect("window source");
+    let request = JobRequest {
+        request_id: 74,
+        operation: JobOperation::SelectIndependentWindows,
+        profile: JobProfile::Fast,
+        limits: JobLimits {
+            input_bytes: source.len(),
+            archive_bytes: 1 << 20,
+            output_bytes: 1 << 20,
+            memory_bytes: 128 << 20,
+            intermediate_bytes: 8 << 20,
+            temporary_bytes: 128 << 20,
+            workers: 1,
+            deadline_millis: None,
+        },
+        window_bytes: Some(4096),
+        diagnostics: false,
+    };
+
+    let mut child = fixture
+        .command()
+        .stdin(Stdio::piped())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::piped())
+        .spawn()
+        .expect("start cix job");
+
+    job_protocol::write_control(
+        child.stdin.as_mut().expect("child stdin"),
+        &ControlRecord::Request(request),
+    )
+    .expect("write request");
+
+    let mut wire = Cursor::new(Vec::new());
+    let stdout = child.stdout.as_mut().expect("child stdout");
+
+    loop {
+        let record = job_protocol::read_control(stdout).expect("job progress record");
+        job_protocol::write_control(&mut wire, &record).expect("capture progress record");
+        match record {
+            ControlRecord::Progress(progress) => {
+                assert_ne!(
+                    progress.stage,
+                    cix_native::full_engine::job_protocol::JobStage::OutputWritten
+                );
+                if progress.stage
+                    == cix_native::full_engine::job_protocol::JobStage::SelectionFinished
+                {
+                    job_protocol::write_control(
+                        child.stdin.as_mut().expect("child stdin"),
+                        &ControlRecord::Cancel {
+                            request_id: 74,
+                        },
+                    )
+                    .expect("write cancel");
+                    drop(child.stdin.take());
+                    break;
+                }
+            }
+            other => panic!("expected progress before cancellation, got {other:?}"),
+        }
+    }
+
+    let output = child.wait_with_output().expect("wait for cix job");
+    wire
+        .write_all(&output.stdout)
+        .expect("append trailing control bytes");
+
+    assert!(!fixture.output.exists());
+    no_owned_temporary(&fixture);
+
+    let error = terminal_error(wire.into_inner());
+    assert_eq!(error.request_id, 74);
+    assert_eq!(error.code, JobErrorCode::Cancelled);
+}
+
+#[test]
 fn window_job_encodes_then_fresh_job_decodes_exactly() {
     use cix_native::full_engine::job_protocol::{JobLimits, JobOperation, JobProfile, JobRequest};
 
