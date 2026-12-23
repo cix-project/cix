@@ -5,14 +5,16 @@
 This repository contains an allowlisted native Rust CLI/SDK source candidate,
 as described in README.md, Cargo.toml and the native crate documentation. Source
 presence is not product acceptance, a successful build, or release approval.
-The activation approval record in docs/activation.md remains unapproved and must
-be reconciled with current owner instructions and live controls. Do not infer
-activation from imported files or a passing governance workflow. Do not import
-additional source/history, redirect remotes, publish releases/packages or deploy
-a website without the applicable authorization. Repository setup, instruction
-alignment and verification are authorized. The repository variable
-`CIX_DEVELOPMENT_APPROVED` must stay `false` until explicit owner approval is
-recorded as described in `docs/activation.md`.
+The [approval record](docs/activation.md) distinguishes the verified public
+Gitflow workflow input, bounded ordinary develop source intake, and live
+activation/release. Reconcile the current owner instructions and live controls;
+do not infer activation from imported files, a passing governance workflow, or
+the repository variable. Do not import additional source/history, redirect
+remotes, publish releases/packages or deploy a website without the applicable
+authorization. Repository setup, instruction alignment and bounded source
+verification remain distinct from dispatch and release. The observed workflow
+variable CIX_DEVELOPMENT_APPROVED=true is not a new authorization or permission
+to change the control; preserve the existing protected route.
 
 ## Orientation and commands
 
