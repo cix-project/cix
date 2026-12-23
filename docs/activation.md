@@ -26,4 +26,38 @@ change it. No CI job has permission to activate the repository.
 
 ## Approval record
 
-Status: **not approved**.
+Status: **bounded ordinary develop source intake commissioning authorized;
+live intake, product activation and publication not established here**.
+
+### 8 October 2026 — separate public Gitflow workflow input
+
+The owner confirmed the saved CIX_DEVELOPMENT_APPROVED variable; the
+verification recorded true at the public repository and Gitflow reruns passed
+at the original heads of [public import PR #2](https://github.com/cix-project/cix/pull/2)
+and [public correction PR #3](https://github.com/cix-project/cix/pull/3).
+The correction PR passed the three required checks; the import PR still had
+dependency and CodeQL failures. This established the bounded variable change
+and its Gitflow result, not product release, main promotion, service admission,
+review waivers or integrated acceptance. The exact historical broader approval
+scope has not been established by this source review.
+
+### 22–23 December 2026 — current source intake commissioning
+
+The owner authorized commissioning ordinary project source delivery across the
+portfolio through one shared scheduler and the existing protected routes. For
+this public repository, that means current develop, assigned public source
+issues, independently reviewed exact changes, required checks and verified
+publisher custody. It does not authorize private operations source, release,
+distribution, benchmarks, service activation, credential expansion, bypasses
+or main promotion. The public and private repositories remain separate
+destinations; ambiguous issue scope is not an intake selector.
+
+Read-back on 23 December 2026 confirmed CIX_DEVELOPMENT_APPROVED=true
+(last updated 8 October 2026 11:20:15 UTC) and protected develop at
+882480da5a734de0ac3650f394961397011221b7. The existing required-check,
+pull-request, non-fast-forward and deletion rules remain applicable. This
+record reconciles observed workflow state and current owner direction; it
+does not change a setting or assert that unattended checkout, validation or
+publication has been commissioned. Complete and verify the existing handoff
+and applicable protected checks before any issue delivery; preserve any
+unresolved security, release or custody obligations.
