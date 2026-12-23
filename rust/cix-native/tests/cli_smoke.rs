@@ -7,12 +7,22 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 
 static UNIQUE: AtomicUsize = AtomicUsize::new(0);
 
-fn run(binary: &str, args: &[&str], input: &[u8]) -> Output {
-    let mut child = Command::new(binary)
+fn run_with_locale(binary: &str, args: &[&str], input: &[u8], locale: Option<&[(&str, &str)]>) -> Output {
+    let mut command = Command::new(binary);
+    command
         .args(args)
         .stdin(Stdio::piped())
         .stdout(Stdio::piped())
-        .stderr(Stdio::piped())
+        .stderr(Stdio::piped());
+    if let Some(locale) = locale {
+        for key in ["CIX_LOCALE", "LANGUAGE", "LC_ALL", "LC_MESSAGES", "LANG"] {
+            command.env_remove(key);
+        }
+        for &(key, value) in locale {
+            command.env(key, value);
+        }
+    }
+    let mut child = command
         .spawn()
         .unwrap_or_else(|error| panic!("spawn {binary}: {error}"));
     child
@@ -24,12 +34,24 @@ fn run(binary: &str, args: &[&str], input: &[u8]) -> Output {
     child.wait_with_output().expect("collect child output")
 }
 
+fn run(binary: &str, args: &[&str], input: &[u8]) -> Output {
+    run_with_locale(binary, args, input, None)
+}
+
 fn cix(args: &[&str], input: &[u8]) -> Output {
     run(env!("CARGO_BIN_EXE_cix"), args, input)
 }
 
 fn uncix(args: &[&str], input: &[u8]) -> Output {
     run(env!("CARGO_BIN_EXE_uncix"), args, input)
+}
+
+fn cix_with_locale(args: &[&str], input: &[u8], locale: &[(&str, &str)]) -> Output {
+    run_with_locale(env!("CARGO_BIN_EXE_cix"), args, input, Some(locale))
+}
+
+fn uncix_with_locale(args: &[&str], input: &[u8], locale: &[(&str, &str)]) -> Output {
+    run_with_locale(env!("CARGO_BIN_EXE_uncix"), args, input, Some(locale))
 }
 
 #[test]
@@ -110,4 +132,51 @@ fn stdout_and_named_output_conflict_before_processing_input() {
     assert!(!output.status.success());
     assert!(output.stdout.is_empty());
     assert!(String::from_utf8_lossy(&output.stderr).contains("conflicts with a named --output"));
+}
+
+#[test]
+fn deterministic_stream_archive_is_stable_under_c_locale_and_unsupported_cix_locale() {
+    let input = b"deterministic locale fixture\n".repeat(64);
+    let args = ["--stream", "--best", "--route", "auto", "-c"];
+
+    let c_archive = cix_with_locale(&args, &input, &[("LC_ALL", "C")]);
+    assert!(
+        c_archive.status.success(),
+        "{}",
+        String::from_utf8_lossy(&c_archive.stderr)
+    );
+
+    let unsupported_archive =
+        cix_with_locale(&args, &input, &[("CIX_LOCALE", "xx-unsupported")]);
+    assert!(
+        unsupported_archive.status.success(),
+        "{}",
+        String::from_utf8_lossy(&unsupported_archive.stderr)
+    );
+
+    assert_eq!(
+        c_archive.stdout, unsupported_archive.stdout,
+        "archives must be byte-identical under C and unsupported CIX_LOCALE fallback"
+    );
+
+    let restored_c = uncix_with_locale(&["--stream", "-c"], &c_archive.stdout, &[("LC_ALL", "C")]);
+    assert!(
+        restored_c.status.success(),
+        "{}",
+        String::from_utf8_lossy(&restored_c.stderr)
+    );
+
+    let restored_unsupported = uncix_with_locale(
+        &["--stream", "-c"],
+        &unsupported_archive.stdout,
+        &[("CIX_LOCALE", "xx-unsupported")],
+    );
+    assert!(
+        restored_unsupported.status.success(),
+        "{}",
+        String::from_utf8_lossy(&restored_unsupported.stderr)
+    );
+
+    assert_eq!(restored_c.stdout, input);
+    assert_eq!(restored_unsupported.stdout, input);
 }
