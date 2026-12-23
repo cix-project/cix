@@ -1,6 +1,8 @@
 package httpapi
 
 import (
+	"bytes"
+	"errors"
 	"net/http"
 	"net/http/httptest"
 	"testing"
@@ -82,6 +84,64 @@ func TestZeroQualityPrivatePeerIsRejectedBeforeNativeEntry(t *testing.T) {
 	request.Header.Set("Accept", PrivateMediaType+";q=0")
 	response := httptest.NewRecorder()
 	handler.ServeHTTP(response, request)
+	if response.Code != http.StatusNotAcceptable {
+		t.Fatalf("status=%d", response.Code)
+	}
+}
+
+type errReadCloser struct {
+	err error
+}
+
+func (e errReadCloser) Read(_ []byte) (int, error) {
+	return 0, e.err
+}
+
+func (e errReadCloser) Close() error {
+	return nil
+}
+
+func TestUnreadableRequestBodyIsBadRequest(t *testing.T) {
+	handler, err := NewHandler(testConfig())
+	if err != nil {
+		t.Fatal(err)
+	}
+	request := httptest.NewRequest(http.MethodPost, "/v1/encode", nil)
+	request.Body = errReadCloser{err: errors.New("boom")}
+	request.ContentLength = 1
+	response := httptest.NewRecorder()
+	handler.ServeHTTP(response, request)
+	if response.Code != http.StatusBadRequest {
+		t.Fatalf("status=%d", response.Code)
+	}
+}
+
+func TestOversizedBodyReadMapsToRequestEntityTooLarge(t *testing.T) {
+	config := testConfig()
+	handler, err := NewHandler(config)
+	if err != nil {
+		t.Fatal(err)
+	}
+	body := bytes.Repeat([]byte{'a'}, int(config.MaxInput)+1)
+	request := httptest.NewRequest(http.MethodPost, "/v1/encode", bytes.NewReader(body))
+	// Ensure the preflight ContentLength gate does not short-circuit the MaxBytesReader path.
+	request.ContentLength = int64(config.MaxInput)
+	response := httptest.NewRecorder()
+	handler.ServeHTTP(response, request)
+	if response.Code != http.StatusRequestEntityTooLarge {
+		t.Fatalf("status=%d", response.Code)
+	}
+}
+
+func TestReadableBodyStillReachesPreNativeValidation(t *testing.T) {
+	handler, err := NewHandler(testConfig())
+	if err != nil {
+		t.Fatal(err)
+	}
+	request := httptest.NewRequest(http.MethodPost, "/v1/encode", bytes.NewReader([]byte("ok")))
+	response := httptest.NewRecorder()
+	handler.ServeHTTP(response, request)
+	// With a readable body we continue to the peer negotiation gate.
 	if response.Code != http.StatusNotAcceptable {
 		t.Fatalf("status=%d", response.Code)
 	}

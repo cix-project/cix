@@ -3,7 +3,6 @@ package httpapi
 
 import (
 	"errors"
-	"fmt"
 	"io"
 	"math"
 	"mime"
@@ -68,7 +67,12 @@ func transform(w http.ResponseWriter, r *http.Request, config Config, encode boo
 	}
 	input, err := readBounded(w, r, config.MaxInput)
 	if err != nil {
-		http.Error(w, err.Error(), statusFor(err))
+		var maxBytesErr *http.MaxBytesError
+		if errors.As(err, &maxBytesErr) {
+			http.Error(w, "request too large", http.StatusRequestEntityTooLarge)
+		} else {
+			http.Error(w, "request body unreadable", http.StatusBadRequest)
+		}
 		return
 	}
 	compressedRequest := false
@@ -164,15 +168,9 @@ func controlledPeer(r *http.Request, config Config) bool {
 func readBounded(w http.ResponseWriter, r *http.Request, limit uint64) ([]byte, error) {
 	body, err := io.ReadAll(http.MaxBytesReader(w, r.Body, int64(limit)))
 	if err != nil {
-		return nil, fmt.Errorf("request too large or unreadable")
+		return nil, err
 	}
 	return body, nil
-}
-func statusFor(err error) int {
-	if strings.Contains(err.Error(), "large") {
-		return http.StatusRequestEntityTooLarge
-	}
-	return http.StatusBadRequest
 }
 func requestEncoding(value string) (network.Format, bool, error) {
 	value = strings.TrimSpace(strings.ToLower(value))
