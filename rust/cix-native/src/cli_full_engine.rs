@@ -696,3 +696,92 @@ pub(crate) fn report_selection(report: &selection::SelectionReport) {
         }
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::full_engine::native_portfolio::NativePortfolioConstraints;
+
+    /// An implicit CLI invocation: no control is explicitly set, so every
+    /// constraint dimension must stay at its automatic portfolio default.
+    #[test]
+    fn implicit_defaults_do_not_become_forced() {
+        let constraints = whole_constraints(&Opt::default());
+        assert_eq!(constraints.native, NativePortfolioConstraints::default());
+        assert_eq!(constraints.native.formats, None);
+        assert_eq!(constraints.native.blocks, None);
+        assert_eq!(constraints.native.backend, None);
+        assert_eq!(constraints.native.effort, None);
+        assert_eq!(constraints.native.strategy, None);
+        assert!(!constraints.native.forces_native_container());
+    }
+
+    /// One noncanonical effort, an explicit block size and an explicit backend
+    /// combine without selecting a container format.  Only those dimensions may
+    /// change relative to the single-control effort baseline; the container
+    /// stays automatic and every other dimension stays unrestricted.
+    #[test]
+    fn combined_native_overrides_keep_the_container_automatic() {
+        let effort_baseline = Opt {
+            level: 4,
+            level_set: true,
+            ..Opt::default()
+        };
+        let baseline = whole_constraints(&effort_baseline);
+        assert_eq!(
+            baseline.native,
+            NativePortfolioConstraints {
+                effort: Some(4),
+                ..NativePortfolioConstraints::default()
+            }
+        );
+        assert!(!baseline.native.forces_native_container());
+
+        let combined = Opt {
+            block: Some(16_384),
+            backend: "range".into(),
+            backend_set: true,
+            ..effort_baseline
+        };
+        let actual = whole_constraints(&combined);
+        // The expected value is written out in full rather than derived from
+        // the baseline, so an unselected dimension cannot be copied in.
+        assert_eq!(
+            actual.native,
+            NativePortfolioConstraints {
+                formats: None,
+                blocks: Some(vec![16_384]),
+                backend: Some("range".into()),
+                effort: Some(4),
+                strategy: None,
+            }
+        );
+        assert_eq!(actual.native.effort, Some(4), "effort 4 must remain 4");
+        assert_eq!(actual.native.formats, baseline.native.formats);
+        assert_eq!(actual.native.strategy, baseline.native.strategy);
+        assert!(!actual.native.forces_native_container());
+    }
+
+    /// Contrast control: only a caller-selected container format may populate
+    /// `formats` and force the native container.  The other dimensions keep
+    /// their mapped value, and no unselected dimension is invented.
+    #[test]
+    fn explicit_format_is_recorded_and_forces_the_container() {
+        let constraints = whole_constraints(&Opt {
+            level: 4,
+            level_set: true,
+            format: "cixg2".into(),
+            format_set: true,
+            block: Some(16_384),
+            backend: "range".into(),
+            backend_set: true,
+            ..Opt::default()
+        });
+        assert_eq!(constraints.native.formats, Some(vec!["cixg2".into()]));
+        assert!(constraints.native.forces_native_container());
+        assert_eq!(constraints.native.blocks, Some(vec![16_384]));
+        assert_eq!(constraints.native.backend.as_deref(), Some("range"));
+        assert_eq!(constraints.native.effort, Some(4));
+        assert_eq!(constraints.native.strategy, None);
+    }
+}
