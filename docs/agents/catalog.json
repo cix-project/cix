@@ -1,0 +1,12 @@
+{
+  "schema": 1,
+  "repository": "cix-project/cix",
+  "role": "cix",
+  "policy": "2.1.0",
+  "boundary": "Use this index for public CIX product guidance. Keep operational records in their authorized custody and follow the current approval record and project controls.",
+  "guides": {
+    "activation": "docs/activation.md",
+    "gitflow": "docs/gitflow.md",
+    "agent-capabilities": "docs/agent-capabilities.md"
+  }
+}
