@@ -2,8 +2,9 @@
 
 Use this guide for pull requests to the public CIX product repository. Confirm
 the work is within the [approval record](activation.md) and current owner
-instructions before starting. Keep private operations source, credentials and
-evidence in their authorized repositories or stores.
+instructions before starting. The public CIX Operations repository has its
+own integration path. Keep operations changes there and credentials and
+restricted evidence in their approved stores.
 
 | Branch | Starts from | Pull request target | Purpose |
 | --- | --- | --- | --- |
