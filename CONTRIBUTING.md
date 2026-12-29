@@ -1,9 +1,12 @@
 # Contributing
 
-Development is paused until the owner approves activation. Please do not submit
-product contributions during preparation.
+Product contributions require owner-approved scope. Consult the
+[approval record](docs/activation.md) for the bounded `develop` commissioning
+scope and the controls on activation and release. Prepare repository maintenance
+only when it is within the current owner-authorized scope.
 
-After activation, discuss substantial changes in an issue before implementation.
+Discuss substantial changes with the owner before implementation. Use the
+existing issue for work admitted through the delivery process.
 Use bug reports for reproducible defects, feature requests for proposed behavior,
 and Discussions for questions. Report vulnerabilities privately via `SECURITY.md`.
 

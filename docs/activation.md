@@ -41,7 +41,14 @@ and its Gitflow result, not product release, main promotion, service admission,
 review waivers or integrated acceptance. The exact historical broader approval
 scope has not been established by this source review.
 
-### 22–23 December 2026 — current source intake commissioning
+### Repository scope
+
+The product and CIX Operations are separate public repositories. The earlier
+references to a private destination describe the original commissioning
+context. Visibility does not transfer authority between repositories. Keep
+all existing release, benchmark and operational restrictions in force.
+
+### 22–23 December 2026 — source intake commissioning
 
 The owner authorized commissioning ordinary project source delivery across the
 portfolio through one shared scheduler and the existing protected routes. For

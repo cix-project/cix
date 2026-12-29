@@ -18,8 +18,9 @@ to change the control; preserve the existing protected route.
 
 ## Orientation and commands
 
-Read `CONTRIBUTING.md`, `SECURITY.md`, and `docs/gitflow.md`. Check `git status`
-before editing, preserve others' work, and keep changes narrowly scoped.
+Use the [instruction and decision index](docs/agents/index.md) for scoped
+references. Read `CONTRIBUTING.md`, `SECURITY.md`, and `docs/gitflow.md`. Check
+`git status` before editing, preserve others' work, and keep changes narrowly scoped.
 
 Repository governance checks use Python 3.12+ and the standard library:
 
@@ -61,8 +62,9 @@ personal or other ad hoc non-project work is not project cleanup material.
 ## Optional maintenance execution
 
 When work is explicitly routed through UIF, use the selected execution
-environment's installed [UIF operating policy](https://github.com/maldous/uif/blob/develop/docs/agents/uif-worker-policy.md)
-2.0.1 bundle and CIX product profile, recording the actual version and digest.
+environment's installed bundle for [UIF operating policy 2.1.0](https://github.com/maldous/uif/blob/bb972a9d8301e9b714a706dd8e7094e6641d715b/docs/agents/uif-worker-policy.md)
+and the CIX product profile. Verify the bundle against its manifest and record
+the actual version and digest.
 The environment owns quota modes, Foo/cloud routing and execution claims; CIX
 instructions retain authority for product source, checks, privacy and acceptance.
 UIF tooling and connectivity are optional maintenance capabilities, not CIX

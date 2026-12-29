@@ -56,7 +56,7 @@ source and private operations evidence in their respective custody.
 | Cloudflare and Netlify | Use only for a separately selected real CIX website, domain or infrastructure task. This native product tree declares no Wrangler/Netlify hosting configuration. Verify the actual account, resource, source/artifact and publisher before effects; MCP and CLI authentication are separate. Preserve existing project pins and do not migrate hosting or deploy as a tooling check. |
 | GitHub and Linear | Use exact source/review/check/publication evidence and the existing coordination issues. Keep current writer/publisher custody, immutable identities and original operation receipts. Native HTTPS Git credentials and an authenticated connector are separate capabilities. Do not export private operations records into public source or comments. |
 
-The independent Chronicle/website and private operations surfaces retain their
+The independent Chronicle/website and public CIX Operations repository retain their
 own instructions, source selections, access and publisher. Their existence does
 not make a website, provider account, orchestration service or design engine a
 dependency of the CLI, library or SDK.
